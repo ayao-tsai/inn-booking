@@ -17,6 +17,7 @@ function server() {
   ];
   const regs = [
     { bookingId: "1", ts: Date.parse("2026-11-05T15:00:00+08:00"), checkout: "2026-11-07", ci: "2026-11-05", name: "測試甲", idno: "A100000001", birth: "民國 82 年 6 月 14 日", phone: "0911000001", plate: "TST-0001", addr: "台北市大安區", note: "", companions: [{ name: "同行一", idno: "", birth: "" }], rooms: "夕映 301", purpose: "旅遊", purposeNote: "", age: 33, city: "臺北市" },
+    { bookingId: "91", ts: 2, checkout: "2026-11-12", name: "測試戊", idno: "T200000005", birth: "", phone: "0911000005", plate: "", addr: "", note: "", companions: [], rooms: "", purpose: "旅遊", purposeNote: "", age: 50, city: "", ci: "2026-11-11" },
     { bookingId: "90", ts: 1, checkout: "2026-11-10", name: "測試丙", idno: "", birth: "", phone: "0911000003", plate: "", addr: "中正路 1 號", note: "", companions: [], rooms: "", purpose: "出差", purposeNote: "", age: 41, city: "", ci: "2026-11-09" },
   ];
   const sent = [];
@@ -83,7 +84,8 @@ try {
 
     await p.click("[data-act=tab][data-t=guests]"); await p.click("[data-act=gp][data-v=a]"); await p.waitForTimeout(300);
     const t = await p.textContent("#view");
-    assert.match(t, /3 組客人/, "guest count");
+    assert.match(t, /4 組客人/, "guest count");
+    assert.match(t, /屏東縣/, "county from ID when no address");
     assert.match(t, /無法判斷/, "unknown county row");
     assert.equal(await overflow(p), 0, "390 guests no overflow");
     await p.click("[data-act=fixcity]"); await p.waitForTimeout(200);

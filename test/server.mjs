@@ -66,12 +66,16 @@ assert.ok(g && g.purpose === "其他" && g.purposeNote === "探親" && g.age ===
 const cs = sheets["入住登記"];
 cs.d.push(["90", "1", day(300), "半年前", "C1", "民國 70 年 5 月 5 日", "0922", "P", "台北市大安區", "", '[{"name":"伴","idno":"D1","birth":"民國 72 年 1 月 1 日"}]', "夕映 301"]);
 cs.d.push(["91", "2", day(800), "兩年前", "E1", "民國 60 年 1 月 1 日", "0933", "Q", "高雄縣鳳山區", "", "[]", "山嵐 302"]);
+cs.d.push(["92", "3", day(300), "無地址", "E123456789", "", "0944", "", "", "", "[]", "藍徑 202"]);
 ctx.purgeOld();
 const half = cs.d.find((v) => v[0] === "90"), old = cs.d.find((v) => v[0] === "91");
 assert.ok(half[3] === "半年前" && half[4] === "" && half[5] === "" && half[8] === "台北市大安區", "6 months: id and birthday removed, rest kept");
 assert.ok(JSON.parse(half[10])[0].idno === "" && JSON.parse(half[10])[0].name === "伴", "6 months: companion id removed");
 assert.ok(half[15] === "臺北市" && half[14] !== "", "6 months: city and age computed before removal");
 assert.ok(old[3] === "" && old[6] === "" && old[8] === "" && old[15] === "高雄市" && old[14] !== "", "2 years: only statistics left");
+
+const noAddr = cs.d.find((v) => v[0] === "92");
+assert.ok(noAddr[15] === "高雄市" && noAddr[4] === "", "no address: county from ID before ID is removed");
 
 // 唯讀動作
 const s = post({ action: "summary" });
@@ -85,6 +89,8 @@ assert.equal(ctx.cityOf_("台中西屯"), "臺中市");
 assert.equal(ctx.cityOf_("臺北縣板橋"), "新北市");
 assert.equal(ctx.cityOf_("新竹"), "");
 assert.equal(ctx.cityOf_("Tokyo"), "國外");
+assert.equal(ctx.idCity_("T223456789"), "屏東縣");
+assert.equal(ctx.idCity_("AB1234567"), "");
 assert.equal(ctx.ageFrom_("民國 82 年 6 月 14 日", "2026-06-13"), 32);
 // 早餐（選填新欄位）：存得進去、讀得回來；舊 App 沒送這欄也能存
 r = post({ action: "sync", rows: [row({ id: 7, room: "tc202", who: "測試丙", phone: "0911000007", bf: true, updatedAt: 40 }), row({ id: 8, room: "tc301", who: "測試丁", phone: "0911000008", updatedAt: 41 })] });

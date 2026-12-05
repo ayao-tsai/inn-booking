@@ -68,7 +68,7 @@ Google 試算表「循跡訂房資料」（tracover2025 帳號）：訂單／已
 - **繪製**：`render()` 依 `app.tab`（`cal`、`order`、`checkin`、`detail`、`rev`、`guests`、`settings`）呼叫 `viewXxx()`，直接寫 innerHTML。
 - **事件**：`act` 物件，鍵是 `data-act`。輸入欄位用 `data-in`，由 document 的 input 監聽處理。縣市選單用 `data-city`，由 change 監聽處理。
 - **一組客人**：`group(b)` 依姓名、電話、入住、退房把多間房合成一筆。登記資料掛在其中一筆的 id 上，用 `regFor(b)` 取。
-- 常用函式：`gInfo`（金額、晚數）、`noticeText`（住客通知）、`prevReg`（找回流客上次的登記）、`cityOf`（地址→縣市）、`ageAt`（民國生日→年齡）、`purgeLocal`（手機端分段清除）。
+- 常用函式：`gInfo`（金額、晚數）、`noticeText`（住客通知）、`prevReg`（找回流客上次的登記）、`cityOf`（地址→縣市）、`idCity`（身分證第一碼→縣市）、`cityOf2`（先看地址，沒有再看身分證；後端對應 `cityOf_`、`idCity_`）、`ageAt`（民國生日→年齡）、`purgeLocal`（手機端分段清除）。
 - 電腦版：`min-width:1024px` 改成側邊選單。寬螢幕預設整頁填單（`WIDE`）。在房況、營收、來客頁按 ← → 可換月份。
 - 日期一律是 `YYYY-MM-DD` 字串，生日用民國年（`by`／`bm`／`bd`）。**一週是週一到週日**。
 
@@ -123,7 +123,7 @@ PW_PATH=$(npm root -g)/playwright node test/app.mjs    # 畫面：手機與電�
   - 海津 `js`：101（4 人）、201（4）、202（6）、203（2）
   - 海町 `ht`：101（4）、102（2）、201（4）、202（4）、203（4）
   - 住客通知範本已提供，直接寫在 `CFG.msg`（含匯款帳號，**推上公開 repo 前要跟 Ayao 確認**）。
-- 程式在 `haijin/`（`APPV='v3'`、快取名稱 `app-v3-haijin`；循跡目前 v25）。**循跡改了功能後，把 `tracover/index.html` 複製過去，只重換 `/*CFG*/` 到 `/*ENDCFG*/` 之間、`<title>`、`apple-mobile-web-app-title`，`manifest`、`sw.js` 的名稱和快取名稱照舊。** 還沒上線：試算表和 Apps Script 要建在媽媽的 Google 帳號，`Code.gs` 的 `ROOMS_` 換成 `haijin/同步設定說明.md` 裡的那份，家人帳號開共用。
+- 程式在 `haijin/`（`APPV='v4'`、快取名稱 `app-v4-haijin`；循跡目前 v26）。**循跡改了功能後，把 `tracover/index.html` 複製過去，只重換 `/*CFG*/` 到 `/*ENDCFG*/` 之間、`<title>`、`apple-mobile-web-app-title`，`manifest`、`sw.js` 的名稱和快取名稱照舊。** 還沒上線：試算表和 Apps Script 要建在媽媽的 Google 帳號，`Code.gs` 的 `ROOMS_` 換成 `haijin/同步設定說明.md` 裡的那份，家人帳號開共用。
 - 房間代號：`js101`…、`ht101`…。早餐 `bf`：填單頁「沒有訂早餐／有訂早餐」，有訂的話當天的入住與退房清單、詳情頁會顯示「🍳 有訂早餐」，住客通知寫「含早餐」，CSV 多一欄。
 - `test/app.mjs` 只測 `tracover/`；`haijin/` 另有 `test/haijin.mjs`（`PW_PATH=… node test/haijin.mjs`）：直接選日期、早餐欄位、通知文字格式、320／390／1440 不溢出。
 - 改了循跡的功能，之後要帶到海津&海町時，只需要換 `CFG`，不要分岔改兩套。

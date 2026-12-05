@@ -26,7 +26,8 @@ try {
   for (const bf of [true, false]) {
     const p = await b.newPage({ viewport: { width: 390, height: 900 } });
     await p.addInitScript(([k, d]) => localStorage.setItem(k, JSON.stringify(d)), [KEY, rows(bf)]);
-    await p.goto(APP);
+    await p.clock.install({ time: new Date("2026-11-15T15:00:00+08:00") }); // 固定時鐘：下面往後翻兩個月到 2027/1
+    await p.goto(APP); await p.clock.resume();
     await p.click("[data-act=tab][data-t=cal]");
     for (let i = 0; i < 2; i++) { await p.click("[data-act=mon][data-d='1']"); }
     await p.click("[data-act=pick][data-d='2027-01-02']");

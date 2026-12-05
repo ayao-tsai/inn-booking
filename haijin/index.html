@@ -240,7 +240,7 @@ function purgeLocal(){
   var cut2=addDay(TODAY0(),-730);
   Object.keys(regs).forEach(function(k){var r=regs[k];if(!r.checkout||r.checkout>=cut)return;
     if(r.age==null){var ag=regAge(r,k);if(ag!=null){r.age=ag;ch2=true}}
-    if(!r.city&&r.addr){var cc=cityOf(r.addr);if(cc){r.city=cc;ch2=true}}
+    if(!r.city&&(r.addr||r.idno)){var cc=cityOf2(r.addr,r.idno);if(cc){r.city=cc;ch2=true}}
     if(!r.ci){var dd=regDay(r,k);if(dd){r.ci=dd;ch2=true}}
     if(r.checkout<cut2){if(!r.anon){regs[k]={ts:r.ts,checkout:r.checkout,ci:r.ci||'',age:r.age==null?null:r.age,city:r.city||'',purpose:r.purpose||'',purposeNote:r.purposeNote||'',anon:true};ch2=true}return}
     if(!r.lite){r.idno='';r.by='';r.bm='';r.bd='';r.comps=(r.comps||[]).map(function(p){return {name:p.name||'',idno:'',by:'',bm:'',bd:''}});r.lite=true;ch2=true}
@@ -266,7 +266,10 @@ function ageAt(by,bm,bd,iso){
 }
 function regDay(r,id){var b=bookings.filter(function(x){return x.id===Number(id)})[0];return r.ci||(b&&b.from)||r.checkout||''}
 function regAge(r,id){return typeof r.age==='number'?r.age:ageAt(r.by,r.bm,r.bd,regDay(r,id)||r.checkout)}
-function regCity(r){return r.city||cityOf(r.addr)}
+var IDCITY={A:'臺北市',B:'臺中市',C:'基隆市',D:'臺南市',E:'高雄市',F:'新北市',G:'宜蘭縣',H:'桃園市',I:'嘉義市',J:'新竹縣',K:'苗栗縣',L:'臺中市',M:'南投縣',N:'彰化縣',O:'新竹市',P:'雲林縣',Q:'嘉義縣',R:'臺南市',S:'高雄市',T:'屏東縣',U:'花蓮縣',V:'臺東縣',W:'金門縣',X:'澎湖縣',Y:'臺北市',Z:'連江縣'};
+function idCity(id){var s=String(id||'').trim().toUpperCase();return /^[A-Z][12]\d{8}$/.test(s)?(IDCITY[s[0]]||''):''}
+function cityOf2(addr,id){return cityOf(addr)||idCity(id)}
+function regCity(r){return r.city||cityOf2(r.addr,r.idno)}
 function TODAY0(){var t=new Date();return ymd(t.getFullYear(),t.getMonth()+1,t.getDate())}
 
 /* ---------- helpers ---------- */
@@ -379,7 +382,7 @@ function viewGuests(){
    (nk.length?'<div class="muted" style="font-size:14px;margin-top:8px;line-height:1.7">其他：'+nk.map(function(k){return esc(k)+(notes[k]>1?'×'+notes[k]:'')}).join('、')+'</div>':'')+'</div>'+
   '<div class="card"><div style="font-size:18px;font-weight:700;margin-bottom:6px">年齡</div>'+bars(A,'#4E6B4A')+'</div>'+
   '<div class="card"><div style="font-size:18px;font-weight:700;margin-bottom:6px">來自哪個縣市</div>'+bars(cRows,'#1A72A6')+
-   (cUnk?'<div class="muted" style="font-size:13px;margin-top:8px">「無法判斷」是地址沒填，或沒寫縣市。</div>'+
+   (cUnk?'<div class="muted" style="font-size:13px;margin-top:8px">「無法判斷」是地址沒寫縣市，身分證號碼也沒填（或是護照）。</div>'+
      '<button class="ghostbtn" style="margin-top:12px;height:50px;font-size:16px" data-act="fixcity" aria-expanded="'+!!app.fixCity+'">'+(app.fixCity?'收起':'查看並補填縣市（'+cUnk+' 組）')+'</button>'+
      (app.fixCity?'<div style="margin-top:6px">'+list.filter(function(x){return !x.city}).sort(function(a,b){return a.d<b.d?1:-1}).map(function(x){
        return '<div style="border-top:1px solid #E4DED1;padding:12px 0;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:16px">'+esc(x.nm||'（已匿名）')+'</b><span class="muted" style="font-size:14px;flex-shrink:0">'+(x.d?(+x.d.slice(5,7))+'/'+(+x.d.slice(8,10))+'（'+x.d.slice(0,4)+'）':'')+' 入住</span></div>'+
@@ -836,7 +839,7 @@ function setPath(path,val){
   if(p[0]==='ci'){c[p[1]]=val}
   else if(p[0]==='comp'){c.comps[+p[1]][p[2]]=val}
 }
-var APPV='v3';
+var APPV='v4';
 var act={
   upd:function(){toast('更新中…');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).catch(function(){}).then(function(){location.reload()})},
   tab:function(d){if(d.t!=='order'&&app.order&&app.order.editIds)app.order=freshOrder(app.sel);app.tab=d.t;render();window.scrollTo(0,0)},
@@ -890,7 +893,7 @@ var act={
     if(!app.ci.name.trim()){toast('請輸入姓名');return}
     var c=app.ci,ts=Date.now();
     group(b).forEach(function(x){delete regs[x.id]});
-    var pp=c.purpose||'',pn=pp==='其他'?(c.purposeNote||'').trim():'',ag=ageAt(c.by,c.bm,c.bd,b.from),cy=cityOf(c.addr);
+    var pp=c.purpose||'',pn=pp==='其他'?(c.purposeNote||'').trim():'',ag=ageAt(c.by,c.bm,c.bd,b.from),cy=cityOf2(c.addr,c.idno);
     regs[b.id]={ts:ts,checkout:b.to,ci:b.from,purpose:pp,purposeNote:pn,age:ag,city:cy,name:c.name.trim(),idno:c.idno.trim().toUpperCase(),by:c.by,bm:c.bm,bd:c.bd,phone:c.phone,plate:c.plate,addr:c.addr,note:c.note,comps:c.comps.map(function(p){return {name:p.name,idno:(p.idno||'').toUpperCase(),by:p.by,bm:p.bm,bd:p.bd}})};save(RKEY,regs);
     ciq.push({bookingId:b.id,ts:ts,checkout:b.to,ci:b.from,purpose:pp,purposeNote:pn,age:ag==null?'':ag,city:cy,name:c.name.trim(),idno:c.idno.trim().toUpperCase(),birth:(c.by&&c.bm&&c.bd)?('民國 '+c.by+' 年 '+c.bm+' 月 '+c.bd+' 日'):'',phone:c.phone,plate:c.plate,addr:c.addr,note:c.note,companions:c.comps.map(function(p){return {name:p.name,idno:p.idno.toUpperCase(),birth:(p.by&&p.bm&&p.bd)?('民國 '+p.by+' 年 '+p.bm+' 月 '+p.bd+' 日'):''}}),rooms:group(b).map(function(x){return rname(room(x.room))}).join('、')});
     save(QKEY,ciq);

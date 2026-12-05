@@ -282,7 +282,7 @@ function purgeOld() {
     var ci = v[16] ? d_(v[16]) : '';
     // 先算好統計用的年齡、縣市，再清個資
     if (v[14] === '' && v[5]) { var ag = ageFrom_(String(v[5]), ci || co); if (ag !== '') v[14] = String(ag); }
-    if (!v[15] && v[8]) v[15] = cityOf_(String(v[8]));
+    if (!v[15] && (v[8] || v[4])) v[15] = cityOf_(String(v[8])) || idCity_(String(v[4]));
     var nv = v.slice();
     nv[2] = co; nv[16] = ci;
     if (co < cut2) {
@@ -335,6 +335,12 @@ function cityOf_(addr) {
   }
   if (/^[A-Za-z]/.test(a) || /(日本|香港|澳門|中國|馬來西亞|新加坡|美國|韓國|泰國|越南|菲律賓|印尼|國外)/.test(a)) return '國外';
   return '';
+}
+// 沒有地址時，用身分證第一碼（初次設籍地）推縣市
+var IDCITY_ = { A: '臺北市', B: '臺中市', C: '基隆市', D: '臺南市', E: '高雄市', F: '新北市', G: '宜蘭縣', H: '桃園市', I: '嘉義市', J: '新竹縣', K: '苗栗縣', L: '臺中市', M: '南投縣', N: '彰化縣', O: '新竹市', P: '雲林縣', Q: '嘉義縣', R: '臺南市', S: '高雄市', T: '屏東縣', U: '花蓮縣', V: '臺東縣', W: '金門縣', X: '澎湖縣', Y: '臺北市', Z: '連江縣' };
+function idCity_(id) {
+  var s = String(id || '').trim().toUpperCase();
+  return /^[A-Z][12]\d{8}$/.test(s) ? (IDCITY_[s.charAt(0)] || '') : '';
 }
 function ageFrom_(birth, iso) {
   var m = /民國\s*(\d+)\s*年\s*(\d+)\s*月\s*(\d+)\s*日/.exec(birth || '');
