@@ -103,6 +103,14 @@ function doPost(e) {
     }
     var props = PropertiesService.getScriptProperties();
     if (body.keep !== undefined) props.setProperty('KEEP_RETURNING', body.keep ? '1' : '');
+    // 匯款資料：存在指令碼屬性（不寫在程式裡），較新的蓋過舊的，讓家人的手機自動帶入
+    var pay = null;
+    try { pay = JSON.parse(props.getProperty('PAY_INFO') || 'null'); } catch (e) {}
+    var bp = body.pay;
+    if (bp && bp.name && bp.acct && Number(bp.ts) > (pay ? Number(pay.ts) : 0)) {
+      pay = { bank: String(bp.bank || ''), code: String(bp.code || ''), name: String(bp.name), acct: String(bp.acct), ts: Number(bp.ts) };
+      props.setProperty('PAY_INFO', JSON.stringify(pay));
+    }
     // 旅客要求刪除：依電話清掉入住登記
     var fg = (body.forget || []).map(ph_).filter(Boolean);
     if (fg.length) {
@@ -191,7 +199,7 @@ function doPost(e) {
 
     // ---- 回傳全部訂單 ----
     var rows = liveRows.concat(goneRows).map(fromRow_);
-    return out_({ ok: true, rows: rows, regs: regs });
+    return out_({ ok: true, rows: rows, regs: regs, pay: pay });
   } catch (err) {
     return out_({ ok: false, error: String(err) });
   } finally {

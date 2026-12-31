@@ -194,7 +194,7 @@ nav button.on{font-weight:700;color:#2B2A27;border-top-color:#B4521F}
 (function(){
 'use strict';
 /*CFG*/
-var CFG={name:'循跡文旅',file:'循跡文旅',key:'tracover_data_v1',msg:{"types": {"202": "藍徑雙人房", "301": "夕映單人房", "302": "山嵐四人房"}, "tpl": "歡迎來到循跡文旅 ～\n很開心能為您安排這次的住宿！以下是幫您保留的訂房資料：\n\n【 訂房明細 】\n📅 時間： \n{入住}入住，\n{退房}退房\n\n🏡 入住房型：\n{房型明細}\n計{合計}元\n(不含早餐)\n\n【 匯款資訊 】\n麻煩您在訂房確認後 2天內 幫我們匯入訂金（總額的50%，{訂金}元）唷！\n🏦 東港區漁會 新園分部 (523)\n▪ 戶名：蔡旻峻\n▪ 帳號：00129220279890\n\n【 如何抵達 】\n📍 民宿地址： 屏東縣新園鄉鹽埔村義仁路230號\n🗺️ 點我導航：\nhttps://maps.app.goo.gl/o2UMinGSzMxLHRZ2A?g_st=ipc\n我們離碼頭很近喔！\n• 去小琉球 (鹽琉線)：開車只要 3 分鐘\n• 去東港市區吃美食：開車約5分鐘\n\n【 溫馨小提醒 】\n🌍 環保愛地球： 我們不再提供牙刷、牙膏等一次性備品，請記得自行攜帶盥洗用具喔！（我們會準備毛巾給您）。\n\n🚫 住宿規範：\n為了給每位旅客最乾淨的空間，室內 全面禁菸 且 不可攜帶寵物，感謝您的體諒與配合。\n\n- 更多循跡介紹 👉 https://reurl.cc/W8y8Le\n\n期待與您相見！"},groups:[
+var CFG={name:'循跡文旅',file:'循跡文旅',key:'tracover_data_v1',bank:{name:'東港區漁會 新園分部',code:'523'},msg:{"types": {"202": "藍徑雙人房", "301": "夕映單人房", "302": "山嵐四人房"}, "tpl": "歡迎來到循跡文旅 ～\n很開心能為您安排這次的住宿！以下是幫您保留的訂房資料：\n\n【 訂房明細 】\n📅 時間： \n{入住}入住，\n{退房}退房\n\n🏡 入住房型：\n{房型明細}\n計{合計}元\n(不含早餐)\n\n【 匯款資訊 】\n麻煩您在訂房確認後 2天內 幫我們匯入訂金（總額的50%，{訂金}元）唷！\n🏦 {銀行} ({代號})\n▪ 戶名：{戶名}\n▪ 帳號：{帳號}\n\n【 如何抵達 】\n📍 民宿地址： 屏東縣新園鄉鹽埔村義仁路230號\n🗺️ 點我導航：\nhttps://maps.app.goo.gl/o2UMinGSzMxLHRZ2A?g_st=ipc\n我們離碼頭很近喔！\n• 去小琉球 (鹽琉線)：開車只要 3 分鐘\n• 去東港市區吃美食：開車約5分鐘\n\n【 溫馨小提醒 】\n🌍 環保愛地球： 我們不再提供牙刷、牙膏等一次性備品，請記得自行攜帶盥洗用具喔！（我們會準備毛巾給您）。\n\n🚫 住宿規範：\n為了給每位旅客最乾淨的空間，室內 全面禁菸 且 不可攜帶寵物，感謝您的體諒與配合。\n\n- 更多循跡介紹 👉 https://reurl.cc/W8y8Le\n\n期待與您相見！"},groups:[
  {id:'tc',name:'循跡文旅',flat:true,color:'#2B2A27',rooms:[['202',2,'#1A72A6','藍徑'],['301',4,'#B4521F','夕映'],['302',4,'#4F6347','山嵐']]}
 ]};
 /*ENDCFG*/
@@ -225,10 +225,10 @@ var KEY=CFG.key;
 var bookings;
 function load(k,def){try{var r=localStorage.getItem(k);return r?JSON.parse(r):def}catch(e){return def}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-var SKEY=KEY+'_sync',DKEY=KEY+'_dirty',QKEY=KEY+'_ciq',TKEY=KEY+'_tomb',RKEY=KEY+'_reg',STKEY=KEY+'_set',FQKEY=KEY+'_fq';
+var SKEY=KEY+'_sync',DKEY=KEY+'_dirty',QKEY=KEY+'_ciq',TKEY=KEY+'_tomb',RKEY=KEY+'_reg',STKEY=KEY+'_set',FQKEY=KEY+'_fq',PKEY=KEY+'_pay';
 bookings=load(KEY,seed());
 var syncCfg=load(SKEY,{url:'',token:'',last:0}), dirty=load(DKEY,[]), ciq=load(QKEY,[]), tomb=load(TKEY,{});
-var regs=load(RKEY,{}), settings=load(STKEY,{keep:false}), fq=load(FQKEY,[]);
+var regs=load(RKEY,{}), settings=load(STKEY,{keep:false}), fq=load(FQKEY,[]), pay=load(PKEY,null);
 function persist(){save(KEY,bookings)}
 function touch(b){b.updatedAt=Date.now();if(dirty.indexOf(b.id)<0)dirty.push(b.id);save(DKEY,dirty)}
 /* 6 個月後清除旅客個資（民宿管理辦法第 28 條）：訂單只留日期、房間、金額，姓名電話清掉 */
@@ -472,6 +472,9 @@ function gInfo(b){
     bf:g.some(function(x){return !!x.bf}),
     rooms:g.map(function(x){var r=room(x.room);return r?rname(r):x.room}).join('、')};
 }
+/* 匯款資料：只存在手機與同步的試算表指令碼，不寫在程式裡（這個儲存庫是公開的） */
+function payOk(){return !!(pay&&pay.name&&pay.acct)}
+function payVal(){var B=CFG.bank||{};return {bank:pay&&pay.bank||B.name||'',code:pay&&pay.code||B.code||'',name:pay&&pay.name||'',acct:pay&&pay.acct||''}}
 function noticeText(b){
   var M=CFG.msg;if(!M)return '';
   var I=gInfo(b);
@@ -483,7 +486,9 @@ function noticeText(b){
     ord.sort(function(a,b){return a.cap-b.cap||a.p-b.p});
     lines=ord.map(function(q){var nm={2:'雙人房',3:'三人房',4:'四人房',5:'五人房',6:'六人房'}[q.cap]||(q.cap+'人房');return nm+q.p+'元* '+q.c+'間'+(I.nights>1?'* '+I.nights+'晚 ':'')+(q.p*q.c*I.nights)+'元'}).join('\n');
   }else lines=I.g.map(function(x){var r=room(x.room);return '•'+((r&&M.types[r.no])||(r?rname(r):x.room))+'｜$'+(x.price||0)+'元*'+I.nights+'晚'}).join('\n');
-  return M.tpl.replace('{入住}',roc(b.from)).replace('{退房}',roc(b.to)).replace('{房型明細}',lines).replace('{合計}',I.total).replace('{訂金}',Math.round(I.total/2)).replace('{早餐}',I.bf?'含早餐':'不含早餐');
+  var P=payVal();
+  return M.tpl.replace('{入住}',roc(b.from)).replace('{退房}',roc(b.to)).replace('{房型明細}',lines).replace('{合計}',I.total).replace('{訂金}',Math.round(I.total/2)).replace('{早餐}',I.bf?'含早餐':'不含早餐')
+    .replace('{銀行}',function(){return P.bank}).replace('{代號}',function(){return P.code}).replace('{戶名}',function(){return P.name||'（還沒填）'}).replace('{帳號}',function(){return P.acct||'（還沒填）'});
 }
 function uniqGroups(list){var seen={},out=[];list.forEach(function(b){var k=[b.who,b.phone,b.from,b.to].join('|');if(!seen[k]){seen[k]=1;out.push(b)}});return out}
 function fmtPh(p){p=digits(p);return p.length===10?p.slice(0,4)+' '+p.slice(4,7)+' '+p.slice(7):p}
@@ -523,7 +528,7 @@ function viewDetail(){
    '<div style="display:grid;grid-template-columns:72px minmax(0,1fr);row-gap:12px;margin-top:16px;align-items:center">'+kv('怎麼訂的',esc(b.src||'—'))+(b.bookedOn?kv('預訂日期',md(b.bookedOn)+'（'+b.bookedOn.slice(0,4)+'）'):'')+kv('日期',md(b.from)+' – '+md(b.to)+'　共 '+I.nights+' 晚')+kv('房間',esc(I.rooms))+kv('人數',I.n+' 人')+(note?kv('備註',esc(note)):'')+'</div></div>'+
    '<div class="card" style="display:flex;flex-direction:column;gap:8px;font-size:16px"><div style="display:flex;justify-content:space-between"><span class="muted">房價合計（'+I.nights+' 晚）</span><b>'+money(I.total)+'</b></div><div style="display:flex;justify-content:space-between"><span class="muted">已收訂金</span><b>'+money(I.dep)+'</b></div><div style="height:1px;background:#E4DED1"></div><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">'+(I.paid?'尾款':'尾款（入住時收）')+'</b><span class="serif" style="font-size:26px;font-weight:600">'+money(I.bal)+'</span></div>'+
    (I.bal>0||I.paid?(I.paid?'<div class="alert" style="background:#E6EBE2;color:#34402F;font-weight:700;margin-top:4px">✓ 尾款已收　<button class="linkbtn" style="margin-left:auto" data-act="paid" data-id="'+b.id+'">取消標記</button></div>':'<button class="ghostbtn" style="margin-top:6px" data-act="paid" data-id="'+b.id+'">標記尾款已收</button>'):'')+'</div>'+
-   (CFG.msg?'<div class="card" style="display:flex;flex-direction:column;gap:10px"><button class="primary" style="margin-top:0" data-act="copymsg" data-id="'+b.id+'">複製住客通知</button><details><summary class="muted" style="font-size:15px;cursor:pointer">預覽訊息內容</summary><pre style="white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.6;margin:10px 0 0">'+esc(noticeText(b))+'</pre></details></div>':'')+
+   (CFG.msg?'<div class="card" style="display:flex;flex-direction:column;gap:10px">'+(payOk()?'<button class="primary" style="margin-top:0" data-act="copymsg" data-id="'+b.id+'">複製住客通知</button>':'<div class="alert" style="display:block;line-height:1.6">住客通知還缺匯款的戶名和帳號，填好才能複製。</div><button class="primary" style="margin-top:0" data-act="gopay">填匯款資料</button>')+'<details><summary class="muted" style="font-size:15px;cursor:pointer">預覽訊息內容</summary><pre style="white-space:pre-wrap;font:inherit;font-size:14px;line-height:1.6;margin:10px 0 0">'+esc(noticeText(b))+'</pre></details></div>':'')+
    (b.checked?(regFor(b)?regCard(b):'<div class="alert" style="background:#E6EBE2;color:#34402F;font-weight:700">✓ 已完成入住登記</div>'):'<button class="primary" style="margin-top:0" data-act="checkin" data-id="'+b.id+'">登記入住</button>')+
    '<button class="ghostbtn" data-act="edit" data-id="'+b.id+'">編輯訂單</button>'+
    '<button class="ghostbtn" style="color:#B4521F;border-color:#B4521F" data-act="cancelgrp" data-id="'+b.id+'">取消這筆訂單</button></div>';
@@ -541,6 +546,17 @@ function cancelGroup(ids,name){
   });
   clearTimeout(syncDefer);syncDefer=setTimeout(sync,10500);
 }
+/* ---------- payment info ---------- */
+function payCard(){
+  if(!CFG.msg)return '';
+  var v=app.pd||payVal();
+  function f(k,l,ph,x){return '<div><label class="lbl" for="p-'+k+'">'+l+'</label><input id="p-'+k+'" class="inp" type="text" autocomplete="off" '+(x||'')+' placeholder="'+ph+'" value="'+esc(v[k])+'" data-in="p.'+k+'"></div>'}
+  return '<div class="card" id="paycard" style="display:flex;flex-direction:column;gap:14px;line-height:1.6"><div><b style="font-size:17px">匯款資料</b><div class="muted" style="font-size:14px;margin-top:4px">複製住客通知時會自動帶入。</div></div>'+
+   f('name','戶名','例：王小明')+f('acct','帳號','請對照存摺輸入','inputmode="numeric"')+f('bank','銀行或漁會','例：○○銀行 ○○分行')+f('code','代號','例：000','inputmode="numeric"')+
+   '<button class="primary" style="margin-top:0" data-act="psave">儲存匯款資料</button>'+
+   '<div class="muted" style="font-size:14px">'+(!payOk()?'還沒填，住客通知暫時不能複製。':pay.sh?'✓ 已同步，家人的手機會自動帶入。':'目前只存在這支手機。')+'</div></div>';
+}
+function refreshPay(){var e=$i('paycard');if(e&&!app.pd)e.outerHTML=payCard()}
 /* ---------- retention settings ---------- */
 function forgetMatches(){var p=digits(app.fp);if(p.length<9)return [];return bookings.filter(function(b){return digits(b.phone)===p})}
 function forgetLabel(){var m=forgetMatches();return m.length?'刪除「'+esc(m[0].who||'這位旅客')+'」的個人資料（'+m.length+' 筆訂單）':'輸入電話後，這裡會顯示找到幾筆'}
@@ -833,7 +849,7 @@ function sync(){
   syncing=true;syncMsg='';paintSync();
   var sentDirty=dirty.slice(),tombKeys=Object.keys(tomb),sentCi=ciq.slice(),sentFq=fq.slice();
   var rows=bookings.filter(function(b){return sentDirty.indexOf(b.id)>=0}).concat(tombKeys.map(function(k){return tomb[k]}));
-  return fetch(syncCfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:syncCfg.token,action:'sync',rows:rows,checkins:sentCi,keep:!!settings.keep,forget:sentFq})})
+  return fetch(syncCfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:syncCfg.token,action:'sync',rows:rows,checkins:sentCi,keep:!!settings.keep,forget:sentFq,pay:payOk()?{bank:pay.bank,code:pay.code,name:pay.name,acct:pay.acct,ts:pay.ts}:undefined})})
    .then(function(r){return r.json()}).then(function(res){
     if(!res.ok)throw new Error(res.error||'未知錯誤');
     dirty=dirty.filter(function(id){return sentDirty.indexOf(id)<0});save(DKEY,dirty);
@@ -843,6 +859,8 @@ function sync(){
     (res.regs||[]).forEach(function(r){var id=Number(r.bookingId),old=regs[id];if(old&&old.ts>=Number(r.ts))return;if(ciq.some(function(c){return c.bookingId===id}))return;var bd=parseBirth(r.birth),comps=[];try{comps=(r.companions||[]).map(function(p){var q=parseBirth(p.birth);return {name:p.name||'',idno:p.idno||'',by:q.by,bm:q.bm,bd:q.bd}})}catch(e){}
       regs[id]={ts:Number(r.ts),checkout:r.checkout,ci:r.ci||'',purpose:r.purpose||'',purposeNote:r.purposeNote||'',age:(r.age===''||r.age==null)?null:Number(r.age),city:r.city||'',name:r.name||'',idno:r.idno||'',by:bd.by,bm:bd.bm,bd:bd.bd,phone:fixPh(r.phone||''),plate:r.plate||'',addr:r.addr||'',note:r.note||'',comps:comps};
       if(!r.name&&!r.phone)regs[id].anon=true;else if(!r.idno&&!r.birth&&r.checkout<addDay(TODAY0(),-183))regs[id].lite=true});save(RKEY,regs);
+    /* 舊版後端不會回傳 pay，這時就只留在這支手機 */
+    var rp=res.pay;if(rp&&rp.name&&rp.acct&&(!pay||Number(rp.ts)>=pay.ts)){pay={bank:rp.bank||'',code:rp.code||'',name:rp.name,acct:rp.acct,ts:Number(rp.ts),sh:true};save(PKEY,pay);refreshPay()}
     var local={};bookings.forEach(function(b){local[b.id]=b});
     var out=[],seen={};
     res.rows.forEach(function(r){seen[r.id]=1;r.phone=fixPh(r.phone);if(tomb[r.id])return;if(dirty.indexOf(r.id)>=0&&local[r.id]){out.push(local[r.id]);return}if(!r.deleted)out.push(r)});
@@ -860,6 +878,7 @@ function viewSettings(){
    '<div class="card" style="line-height:1.6"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><b style="font-size:17px">App 版本 '+APPV+'</b><div class="muted" style="font-size:14px;margin-top:4px">看不到新功能時，按右邊更新；訂單資料不會被清掉。</div></div><button class="ghostbtn" style="width:auto;padding:0 16px" data-act="upd">更新</button></div></div>'+
    '<div class="card" id="syncst" style="font-size:16px">'+esc(syncLabel())+'</div>'+
    '<div class="card muted" style="font-size:14px;line-height:1.6">旅客登記資料依「民宿管理辦法」第 28 條保存 6 個月，期限到了會自動清除姓名、電話、證件號碼等個資（試算表端需執行一次「啟用自動清除」，見說明）。訂單預設只留日期、房間、金額供營收統計；若開啟下方「保留回流客名單」，會多留姓名與電話。</div>'+
+   payCard()+
    keepCards()+
    '<button class="ghostbtn" data-act="reset">清除這支手機上的資料</button></div>';
 }
@@ -869,10 +888,10 @@ function setPath(path,val){
   if(p[0]==='ci'){c[p[1]]=val}
   else if(p[0]==='comp'){c.comps[+p[1]][p[2]]=val}
 }
-var APPV='v27';
+var APPV='v28';
 var act={
   upd:function(){toast('更新中…');Promise.all([navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}):0,window.caches?caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}):0]).catch(function(){}).then(function(){location.reload()})},
-  tab:function(d){if(d.t!=='order'&&app.order&&app.order.editIds)app.order=freshOrder(app.sel);app.tab=d.t;render();window.scrollTo(0,0)},
+  tab:function(d){if(d.t!=='order'&&app.order&&app.order.editIds)app.order=freshOrder(app.sel);app.tab=d.t;app.pd=null;render();window.scrollTo(0,0)},
   mon:function(d){var m=app.m+Number(d.d),y=app.y;if(m<1){m=12;y--}if(m>12){m=1;y++}app.y=y;app.m=m;app.sel=ymd(y,m,1);render()},
   pick:function(d){app.sel=d.d;render()},
   reset:function(){if(!confirm('確定要清除所有訂單資料嗎？清除後無法復原。'))return;bookings=[];dirty=[];tomb={};ciq=[];save(DKEY,dirty);save(TKEY,tomb);save(QKEY,ciq);persist();app.tab='cal';app.order=freshOrder(TODAY);app.ci=null;app.checkId=null;app.sel=TODAY;render();toast(syncCfg.url?'已清除，下次同步會從試算表重新載入':'已清除所有資料')},
@@ -897,6 +916,12 @@ var act={
   copymsg:function(d){var b=bookings.filter(function(x){return x.id===Number(d.id)})[0];if(!b)return;var s=noticeText(b);
     function fb(){var ta=document.createElement('textarea');ta.value=s;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已複製，可貼到 LINE / 訊息')}catch(e){toast('複製失敗，請展開預覽手動複製')}ta.remove()}
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(s).then(function(){toast('已複製，可貼到 LINE / 訊息')},fb)}else fb()},
+  gopay:function(){app.pd=null;app.tab='settings';render();var e=$i('paycard');if(e)window.scrollTo(0,Math.max(0,e.getBoundingClientRect().top+window.scrollY-90))},
+  psave:function(){var v=app.pd||payVal(),n=v.name.trim(),a=v.acct.trim();
+    if(!n){toast('請輸入戶名');return}
+    if(!/^[0-9\- ]+$/.test(a)||digits(a).length<8){toast('帳號要是 8 位以上的數字，請再對一次');return}
+    pay={bank:v.bank.trim(),code:v.code.trim(),name:n,acct:a,ts:Date.now(),sh:false};save(PKEY,pay);app.pd=null;refreshPay();toast('已儲存匯款資料');
+    var w=syncing?new Promise(function(r){setTimeout(r,3000)}):Promise.resolve();w.then(sync)},
   flow:function(){settings.flow=onePage()?'step':'one';save(STKEY,settings);var y=window.scrollY;render();window.scrollTo(0,y);toast(onePage()?'新增訂單改為整頁填寫':'新增訂單改為分三步驟')},
   paid:function(d){var b=bookings.filter(function(x){return x.id===Number(d.id)})[0];if(!b)return;var g=group(b),v=!g.some(function(x){return x.paid});g.forEach(function(x){x.paid=v;touch(x)});persist();sync();render()},
   cancelgrp:function(d){var b=bookings.filter(function(x){return x.id===Number(d.id)})[0];if(!b)return;var nm=b.who;cancelGroup(group(b).map(function(x){return x.id}),nm);app.tab='cal';render();window.scrollTo(0,0)},
@@ -952,6 +977,7 @@ document.addEventListener('input',function(e){
   if(k==='inD'){o.inD=v;if(dayDiff(o.inD,o.outD)<1){o.outD=addDay(v,1);var oe=document.getElementById('o-out');if(oe)oe.value=o.outD}refreshNights();refreshRooms();refreshCalc()}
   else if(k==='s.url'){(app.sd=app.sd||{}).url=v}
   else if(k==='s.token'){(app.sd=app.sd||{}).token=v}
+  else if(k.indexOf('p.')===0){(app.pd=app.pd||payVal())[k.slice(2)]=v}
   else if(k==='booked'){o.booked=v}
   else if(k==='warn'){o.warn=v}
   else if(k==='fphone'){app.fp=v;refreshForget()}

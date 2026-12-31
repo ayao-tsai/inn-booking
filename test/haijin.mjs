@@ -26,6 +26,7 @@ try {
   for (const bf of [true, false]) {
     const p = await b.newPage({ viewport: { width: 390, height: 900 } });
     await p.addInitScript(([k, d]) => localStorage.setItem(k, JSON.stringify(d)), [KEY, rows(bf)]);
+    await p.addInitScript(([k, d]) => localStorage.setItem(k, JSON.stringify(d)), [KEY + "_pay", { bank: "測試銀行", code: "999", name: "測試戶名", acct: "00000000000000", ts: 1 }]);
     await p.clock.install({ time: new Date("2026-11-15T15:00:00+08:00") }); // 固定時鐘：下面往後翻兩個月到 2027/1
     await p.goto(APP); await p.clock.resume();
     await p.click("[data-act=tab][data-t=cal]");
@@ -41,7 +42,8 @@ try {
     assert.ok(msg.includes("四人房3280元* 3間9840元"), "three 四人房 grouped");
     assert.ok(msg.includes("計13640元_" + (bf ? "含早餐" : "不含早餐")), "total and breakfast text");
     assert.ok(msg.indexOf("雙人房") < msg.indexOf("四人房"), "smaller rooms first");
-    assert.ok(!msg.includes("循跡") && !msg.includes("00129220279890"), "no tracover details");
+    assert.ok(msg.includes("▪漁會代號:999 \n▪測試銀行 \n▪戶名：測試戶名 \n▪匯款帳號：00000000000000\n"), "payment info filled in: " + msg);
+    assert.ok(!msg.includes("循跡"), "no tracover details");
     await p.close();
   }
 } finally { await b.close(); }

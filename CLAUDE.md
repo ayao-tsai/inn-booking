@@ -88,6 +88,7 @@ Google 試算表「循跡訂房資料」（tracover2025 帳號）：訂單／已
 | `_reg` | 入住登記，以訂單 id 為鍵 |
 | `_set` | 設定（`keep`、`flow`） |
 | `_fq` | 旅客要求刪除個資的電話，待送 |
+| `_pay` | 匯款資料 `{bank, code, name, acct, ts, sh}`（`sh`＝已同步到後端） |
 
 ### 試算表分頁
 | 分頁 | 欄位 | 說明 |
@@ -100,7 +101,7 @@ Google 試算表「循跡訂房資料」（tracover2025 帳號）：訂單／已
 `sheet_()` 發現欄位比標題少時會自動補標題列，所以新增欄位只能**加在最後面**。
 
 ### 同步協定
-- `action` 省略或 `sync`：`{rows, checkins, keep, forget}` → 回 `{ok, rows, regs}`。訂單以 `updatedAt` 較新者為準。
+- `action` 省略或 `sync`：`{rows, checkins, keep, forget, pay}` → 回 `{ok, rows, regs, pay}`。`pay` 是匯款資料，存在指令碼屬性 `PAY_INFO`，`ts` 較新者為準；舊版後端不回傳 `pay`，App 就只存在那支手機。訂單以 `updatedAt` 較新者為準。
 - `summary`（唯讀）：今天入住退房、空房、本月與未來 30 天的住房率和營收。
 - `changes`（唯讀）：`{since:'YYYY-MM-DD HH:mm'}` → 歷程中的新增、取消、修改、復原。
 
@@ -123,8 +124,8 @@ PW_PATH=$(npm root -g)/playwright node test/app.mjs    # 畫面：手機與電�
 - 跟循跡的差別只在 `CFG`：`flow:'one'`（媽媽偏好整頁填寫）、`dates:'pick'`、`bf:true`、`name:'海津&海町文旅'`、`key:'hjhm_data_v1'`、兩個群組：
   - 海津 `js`：101（4 人）、201（4）、202（6）、203（2）
   - 海町 `ht`：101（4）、102（2）、201（4）、202（4）、203（4）
-  - 住客通知範本已提供，直接寫在 `CFG.msg`（含匯款帳號，**推上公開 repo 前要跟 Ayao 確認**）。
-- 程式在 `haijin/`（`APPV='v5'`、快取名稱 `app-v5-haijin`；循跡目前 v27）。**循跡改了功能後，把 `tracover/index.html` 複製過去，只重換 `/*CFG*/` 到 `/*ENDCFG*/` 之間、`<title>`、`apple-mobile-web-app-title`，`manifest`、`sw.js` 的名稱和快取名稱照舊。** 還沒上線：試算表和 Apps Script 要建在媽媽的 Google 帳號，`Code.gs` 的 `ROOMS_` 換成 `haijin/同步設定說明.md` 裡的那份，家人帳號開共用。
+  - 住客通知範本寫在 `CFG.msg`。**戶名和匯款帳號不寫進程式**（兩間都是）：範本用 `{銀行}{代號}{戶名}{帳號}`，由 App「設定 → 匯款資料」（`payCard`、`payVal`、`act.psave`）填入；沒填時不能複製通知。`CFG.bank` 只放銀行名稱與代號的預設值。`test/app.mjs` 會檢查 `CFG` 裡沒有帳號。
+- 程式在 `haijin/`（`APPV='v6'`、快取名稱 `app-v6-haijin`；循跡目前 v28）。**循跡改了功能後，把 `tracover/index.html` 複製過去，只重換 `/*CFG*/` 到 `/*ENDCFG*/` 之間、`<title>`、`apple-mobile-web-app-title`，`manifest`、`sw.js` 的名稱和快取名稱照舊。** 還沒上線：試算表和 Apps Script 要建在媽媽的 Google 帳號，`Code.gs` 的 `ROOMS_` 換成 `haijin/同步設定說明.md` 裡的那份，家人帳號開共用。
 - 房間代號：`js101`…、`ht101`…。早餐 `bf`：填單頁「沒有訂早餐／有訂早餐」，有訂的話當天的入住與退房清單、詳情頁會顯示「🍳 有訂早餐」，住客通知寫「含早餐」，CSV 多一欄。
 - `test/app.mjs` 只測 `tracover/`；`haijin/` 另有 `test/haijin.mjs`（`PW_PATH=… node test/haijin.mjs`）：直接選日期、早餐欄位、通知文字格式、320／390／1440 不溢出。
 - 改了循跡的功能，之後要帶到海津&海町時，只需要換 `CFG`，不要分岔改兩套。

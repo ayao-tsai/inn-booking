@@ -97,4 +97,13 @@ r = post({ action: "sync", rows: [row({ id: 7, room: "tc202", who: "測試丙", 
 assert.equal(r.rows.filter((x) => x.id === 7)[0].bf, true, "breakfast saved");
 assert.equal(r.rows.filter((x) => x.id === 8)[0].bf, false, "missing bf field is fine");
 
+// 匯款資料：存在指令碼屬性、較新的為準、舊 App 沒送也不會清掉、唯讀動作與密碼錯誤時不外流
+assert.equal(post({ action: "sync" }).pay, null, "no payment info yet");
+const P = (o) => Object.assign({ bank: "測試銀行", code: "999", name: "測試戶名", acct: "00000000000000", ts: 100 }, o);
+assert.equal(post({ action: "sync", pay: P({}) }).pay.acct, "00000000000000", "payment info saved");
+assert.equal(post({ action: "sync", pay: P({ name: "舊", ts: 50 }) }).pay.name, "測試戶名", "older payment info loses");
+assert.equal(post({ action: "sync", pay: P({ name: "新", ts: 200 }) }).pay.name, "新", "newer payment info wins");
+assert.equal(post({ action: "sync" }).pay.name, "新", "old app does not clear payment info");
+assert.ok(!("pay" in post({ action: "summary" })) && !("pay" in post({ token: "wrong", action: "sync" })), "payment info only in sync");
+
 console.log("server: all passed");
